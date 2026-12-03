@@ -9,16 +9,19 @@ export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30
 const KEY_LENGTH = 64
 const SALT_LENGTH = 16
 
-/** Hashes a password as `scrypt$<salt>$<key>` (base64url). */
+/**
+ * Hashes a password as `scrypt:<salt>:<key>` (base64url).
+ * No `$` on purpose: Vite expands `$name` in .env files, which would corrupt the hash.
+ */
 export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(SALT_LENGTH)
   const key = await scryptAsync(password, salt, KEY_LENGTH)
-  return `scrypt$${salt.toString('base64url')}$${key.toString('base64url')}`
+  return `scrypt:${salt.toString('base64url')}:${key.toString('base64url')}`
 }
 
 /** Checks a password against a stored hash; any malformed hash simply fails. */
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
-  const [scheme, saltText, keyText, ...rest] = stored.split('$')
+  const [scheme, saltText, keyText, ...rest] = stored.split(':')
   if (scheme !== 'scrypt' || !saltText || !keyText || rest.length > 0) return false
   const salt = Buffer.from(saltText, 'base64url')
   const expected = Buffer.from(keyText, 'base64url')
