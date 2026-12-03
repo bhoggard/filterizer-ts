@@ -8,9 +8,9 @@
     "check": "astro check",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx scripts/migrate.ts",
+    "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "hash-password": "tsx scripts/hash-password.ts",
-    "import:sanity": "tsx scripts/import-from-sanity.ts"
+    "import:sanity": "tsx --env-file-if-exists=.env scripts/import-from-sanity.ts"
   },
   "author": "Barry Hoggard",
   "license": "MIT",
