@@ -1,0 +1,21 @@
+---
+interface Props {
+  errors: Partial<Record<string, string>> | string | undefined
+}
+
+const {errors} = Astro.props
+const messages = typeof errors === 'string' ? [errors] : Object.values(errors ?? {}).filter(Boolean)
+---
+
+{
+  messages.length > 0 && (
+    <div role="alert" class="mb-4 border-2 border-red p-3">
+      <p class="font-bold text-red">{messages.length === 1 ? 'There is a problem' : 'There are problems'}</p>
+      <ul class="list-disc pl-5">
+        {messages.map(message => (
+          <li>{message}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
