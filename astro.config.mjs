@@ -11,7 +11,7 @@ export default defineConfig({
   env: {
     schema: {
       DATABASE_URL: envField.string({context: 'server', access: 'secret'}),
-      ADMIN_PASSWORD_HASH: envField.string({context: 'server', access: 'secret', startsWith: 'scrypt$'}),
+      ADMIN_PASSWORD_HASH: envField.string({context: 'server', access: 'secret', startsWith: 'scrypt:'}),
       SESSION_SECRET: envField.string({context: 'server', access: 'secret', min: 32}),
     },
   },

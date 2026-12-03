@@ -14,7 +14,7 @@ const B = 'b'.repeat(32)
 
 test('password round-trip', async () => {
   const stored = await hashPassword('correct horse')
-  expect(stored).toMatch(/^scrypt\$[\w-]+\$[\w-]+$/)
+  expect(stored).toMatch(/^scrypt:[\w-]+:[\w-]+$/)
   expect(await verifyPassword('correct horse', stored)).toBe(true)
   expect(await verifyPassword('wrong', stored)).toBe(false)
 })
@@ -23,7 +23,7 @@ test('two hashes of the same password differ (random salt)', async () => {
   expect(await hashPassword('same')).not.toBe(await hashPassword('same'))
 })
 
-test.each(['', 'plaintext', 'scrypt$only-one-part', 'bcrypt$a$b', 'scrypt$$', 'scrypt$c2FsdA$c2hvcnQ'])(
+test.each(['', 'plaintext', 'scrypt:only-one-part', 'bcrypt:a:b', 'scrypt::', 'scrypt:c2FsdA:c2hvcnQ', 'scrypt$c2FsdA$c2hvcnQ'])(
   'malformed stored hash %j is rejected',
   async stored => {
     expect(await verifyPassword('x', stored)).toBe(false)
