@@ -41,7 +41,7 @@ The goal is **fewer moving parts**: one TypeScript app in this repo (`filterizer
 - **Hosting:** Netlify, on Barry's **Free Legacy** plan. Netlify's own database product needs a credit-based plan, so it's not available.
 - **Database:** Neon's free plan. It sleeps after a few minutes idle, and the first query after that takes roughly half a second extra.
 - **Language:** TypeScript throughout.
-- **Toolchain:** match the existing repos. That means Astro 5 and Tailwind 4, with pnpm as the package manager (Barry's decision). Node is 22 or newer.
+- **Toolchain:** match the existing repos. That means Astro 5 and Tailwind 4, with pnpm as the package manager (Barry's decision). Node is the current LTS, pinned with mise (`mise.toml`).
 - **Dates:** a show has a start date and an end date with no time. "Today" always means today's date in `America/New_York`.
 
 ## Approaches considered
