@@ -27,17 +27,28 @@ export async function verifyPassword(password: string, stored: string): Promise<
   return timingSafeEqual(actual, expected)
 }
 
+export const MIN_SESSION_SECRET_LENGTH = 32
+
+/** Fails closed: an empty or short secret would make session cookies forgeable. */
+function assertStrongSecret(secret: string): void {
+  if (secret.length < MIN_SESSION_SECRET_LENGTH) {
+    throw new Error(`SESSION_SECRET must be at least ${MIN_SESSION_SECRET_LENGTH} characters`)
+  }
+}
+
 function sign(payload: string, secret: string): string {
   return createHmac('sha256', secret).update(payload).digest('base64url')
 }
 
 /** A session token: `<expiresMs>.<HMAC of expiresMs>`. */
 export function createSessionToken(secret: string, nowMs: number = Date.now()): string {
+  assertStrongSecret(secret)
   const expires = String(nowMs + SESSION_MAX_AGE_SECONDS * 1000)
   return `${expires}.${sign(expires, secret)}`
 }
 
 export function verifySessionToken(token: string | undefined, secret: string, nowMs: number = Date.now()): boolean {
+  assertStrongSecret(secret)
   if (!token) return false
   const parts = token.split('.')
   if (parts.length !== 2) return false

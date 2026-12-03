@@ -9,6 +9,9 @@ import {
   verifySessionToken,
 } from '../src/lib/auth'
 
+const A = 'a'.repeat(32)
+const B = 'b'.repeat(32)
+
 test('password round-trip', async () => {
   const stored = await hashPassword('correct horse')
   expect(stored).toMatch(/^scrypt\$[\w-]+\$[\w-]+$/)
@@ -30,15 +33,15 @@ test.each(['', 'plaintext', 'scrypt$only-one-part', 'bcrypt$a$b', 'scrypt$$', 's
 test('session tokens', () => {
   expect(SESSION_MAX_AGE_SECONDS).toBe(2592000)
   const now = 1_800_000_000_000
-  const token = createSessionToken('secret-a', now)
-  expect(verifySessionToken(token, 'secret-a', now + 1000)).toBe(true)
-  expect(verifySessionToken(token, 'secret-a', now + SESSION_MAX_AGE_SECONDS * 1000 + 1)).toBe(false)
-  expect(verifySessionToken(token, 'secret-b', now)).toBe(false)
-  expect(verifySessionToken(token.replace(/^\d/, '9'), 'secret-a', now)).toBe(false)
+  const token = createSessionToken(A, now)
+  expect(verifySessionToken(token, A, now + 1000)).toBe(true)
+  expect(verifySessionToken(token, A, now + SESSION_MAX_AGE_SECONDS * 1000 + 1)).toBe(false)
+  expect(verifySessionToken(token, B, now)).toBe(false)
+  expect(verifySessionToken(token.replace(/^\d/, '9'), A, now)).toBe(false)
 })
 
 test.each([undefined, '', 'abc', '1.2.3', '.sig', '123.', 'NaN.abc'])('malformed token %j is rejected', token => {
-  expect(verifySessionToken(token, 'secret-a')).toBe(false)
+  expect(verifySessionToken(token, A)).toBe(false)
 })
 
 test.each([
@@ -62,4 +65,9 @@ test.each([
   ['/admin/login', '/admin/shows'],
 ])('safeAdminRedirect(%j) is %j', (next, expected) => {
   expect(safeAdminRedirect(next)).toBe(expected)
+})
+
+test.each(['', 'short-secret'])('a session secret of %j is refused rather than used', secret => {
+  expect(() => createSessionToken(secret)).toThrow(/SESSION_SECRET/)
+  expect(() => verifySessionToken('1.abc', secret)).toThrow(/SESSION_SECRET/)
 })
