@@ -1,0 +1,32 @@
+---
+import type {Neighborhood} from '../../db/schema'
+import type {FieldErrors} from '../../lib/validation'
+import Field from './Field.astro'
+import SelectField from './SelectField.astro'
+
+interface Props {
+  values: Record<string, string>
+  errors: FieldErrors
+  neighborhoods: Neighborhood[]
+  submitLabel: string
+}
+
+const {values, errors, neighborhoods, submitLabel} = Astro.props
+---
+
+<form method="post" novalidate>
+  <Field name="name" label="Name" value={values.name} error={errors.name} required />
+  <SelectField name="neighborhoodId" label="Neighborhood" error={errors.neighborhoodId}>
+    <option value="">Choose a neighborhood</option>
+    {
+      neighborhoods.map(n => (
+        <option value={n.id} selected={n.id === values.neighborhoodId}>
+          {n.name}
+        </option>
+      ))
+    }
+  </SelectField>
+  <Field name="address" label="Address" value={values.address} error={errors.address} required />
+  <Field name="website" label="Website" type="url" value={values.website} error={errors.website} required />
+  <button type="submit" class="bg-blue text-white px-3 py-1">{submitLabel}</button>
+</form>

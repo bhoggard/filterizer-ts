@@ -1,0 +1,38 @@
+---
+import {DATABASE_URL} from 'astro:env/server'
+import ErrorSummary from '../../../components/admin/ErrorSummary.astro'
+import ShowForm from '../../../components/admin/ShowForm.astro'
+import {getDb} from '../../../db/client'
+import AdminLayout from '../../../layouts/AdminLayout.astro'
+import {purgePublicPage} from '../../../lib/cache'
+import {saveShow} from '../../../lib/shows'
+import {type FieldErrors, parseShow, parseUuid} from '../../../lib/validation'
+import {listVenueOptions} from '../../../lib/venues'
+
+const db = getDb(DATABASE_URL)
+let values: Record<string, string> = {venueId: parseUuid(Astro.url.searchParams.get('venue') ?? undefined) ?? ''}
+let errors: FieldErrors = {}
+
+if (Astro.request.method === 'POST') {
+  const parsed = parseShow(await Astro.request.formData())
+  if (parsed.ok) {
+    const saved = await saveShow(db, parsed.value)
+    if (saved.ok) {
+      await purgePublicPage()
+      return Astro.redirect('/admin/shows', 303)
+    }
+    values = {...parsed.value, website: parsed.value.website ?? ''}
+    errors = saved.errors
+  } else {
+    values = parsed.values
+    errors = parsed.errors
+  }
+  Astro.response.status = 422
+}
+const venueOptions = await listVenueOptions(db)
+---
+
+<AdminLayout title="New show">
+  <ErrorSummary errors={errors} />
+  <ShowForm values={values} errors={errors} venueOptions={venueOptions} submitLabel="Create show" />
+</AdminLayout>

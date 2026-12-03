@@ -1,0 +1,37 @@
+---
+import type {FieldErrors} from '../../lib/validation'
+import type {VenueOptionGroup} from '../../lib/venues'
+import Field from './Field.astro'
+import SelectField from './SelectField.astro'
+
+interface Props {
+  values: Record<string, string>
+  errors: FieldErrors
+  venueOptions: VenueOptionGroup[]
+  submitLabel: string
+}
+
+const {values, errors, venueOptions, submitLabel} = Astro.props
+---
+
+<form method="post" novalidate>
+  <Field name="name" label="Name" value={values.name} error={errors.name} required />
+  <SelectField name="venueId" label="Venue" error={errors.venueId}>
+    <option value="">Choose a venue</option>
+    {
+      venueOptions.map(group => (
+        <optgroup label={group.neighborhood}>
+          {group.venues.map(v => (
+            <option value={v.id} selected={v.id === values.venueId}>
+              {v.name} — {v.address}
+            </option>
+          ))}
+        </optgroup>
+      ))
+    }
+  </SelectField>
+  <Field name="startDate" label="Start date" type="date" value={values.startDate} error={errors.startDate} required />
+  <Field name="endDate" label="End date" type="date" value={values.endDate} error={errors.endDate} required />
+  <Field name="website" label="Website" type="url" value={values.website} error={errors.website} />
+  <button type="submit" class="bg-blue text-white px-3 py-1">{submitLabel}</button>
+</form>

@@ -1,0 +1,35 @@
+---
+import {DATABASE_URL} from 'astro:env/server'
+import ErrorSummary from '../../../components/admin/ErrorSummary.astro'
+import NeighborhoodForm from '../../../components/admin/NeighborhoodForm.astro'
+import {getDb} from '../../../db/client'
+import AdminLayout from '../../../layouts/AdminLayout.astro'
+import {purgePublicPage} from '../../../lib/cache'
+import {saveNeighborhood} from '../../../lib/neighborhoods'
+import {type FieldErrors, parseNeighborhood} from '../../../lib/validation'
+
+let values: Record<string, string> = {}
+let errors: FieldErrors = {}
+
+if (Astro.request.method === 'POST') {
+  const parsed = parseNeighborhood(await Astro.request.formData())
+  if (parsed.ok) {
+    const saved = await saveNeighborhood(getDb(DATABASE_URL), parsed.value)
+    if (saved.ok) {
+      await purgePublicPage()
+      return Astro.redirect('/admin/neighborhoods', 303)
+    }
+    values = {name: parsed.value.name}
+    errors = saved.errors
+  } else {
+    values = parsed.values
+    errors = parsed.errors
+  }
+  Astro.response.status = 422
+}
+---
+
+<AdminLayout title="New neighborhood">
+  <ErrorSummary errors={errors} />
+  <NeighborhoodForm values={values} errors={errors} submitLabel="Create neighborhood" />
+</AdminLayout>

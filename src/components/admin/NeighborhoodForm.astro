@@ -1,0 +1,17 @@
+---
+import type {FieldErrors} from '../../lib/validation'
+import Field from './Field.astro'
+
+interface Props {
+  values: Record<string, string>
+  errors: FieldErrors
+  submitLabel: string
+}
+
+const {values, errors, submitLabel} = Astro.props
+---
+
+<form method="post" novalidate>
+  <Field name="name" label="Name" value={values.name} error={errors.name} required />
+  <button type="submit" class="bg-blue text-white px-3 py-1">{submitLabel}</button>
+</form>

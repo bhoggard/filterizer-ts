@@ -1,0 +1,53 @@
+---
+import {DATABASE_URL} from 'astro:env/server'
+import DeleteForm from '../../../components/admin/DeleteForm.astro'
+import ErrorSummary from '../../../components/admin/ErrorSummary.astro'
+import NeighborhoodForm from '../../../components/admin/NeighborhoodForm.astro'
+import {getDb} from '../../../db/client'
+import AdminLayout from '../../../layouts/AdminLayout.astro'
+import {purgePublicPage} from '../../../lib/cache'
+import {deleteNeighborhood, getNeighborhood, saveNeighborhood} from '../../../lib/neighborhoods'
+import {type FieldErrors, parseNeighborhood, parseUuid} from '../../../lib/validation'
+
+const db = getDb(DATABASE_URL)
+const id = parseUuid(Astro.params.id)
+const neighborhood = id ? await getNeighborhood(db, id) : undefined
+if (!id || !neighborhood) return new Response('Not found', {status: 404})
+
+let values: Record<string, string> = {name: neighborhood.name}
+let errors: FieldErrors | string = {}
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData()
+  if (form.get('_action') === 'delete') {
+    const deleted = await deleteNeighborhood(db, id)
+    if (deleted.ok) {
+      await purgePublicPage()
+      return Astro.redirect('/admin/neighborhoods', 303)
+    }
+    errors = deleted.message
+  } else {
+    const parsed = parseNeighborhood(form)
+    if (parsed.ok) {
+      const saved = await saveNeighborhood(db, parsed.value, id)
+      if (saved.ok) {
+        await purgePublicPage()
+        return Astro.redirect('/admin/neighborhoods', 303)
+      }
+      values = {name: parsed.value.name}
+      errors = saved.errors
+    } else {
+      values = parsed.values
+      errors = parsed.errors
+    }
+  }
+  Astro.response.status = 422
+}
+const fieldErrors = typeof errors === 'string' ? {} : errors
+---
+
+<AdminLayout title={`Edit ${neighborhood.name}`}>
+  <ErrorSummary errors={errors} />
+  <NeighborhoodForm values={values} errors={fieldErrors} submitLabel="Save neighborhood" />
+  <DeleteForm label={`Delete ${neighborhood.name}`} />
+</AdminLayout>

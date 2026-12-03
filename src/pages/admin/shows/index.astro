@@ -1,0 +1,60 @@
+---
+import {DATABASE_URL} from 'astro:env/server'
+import {getDb} from '../../../db/client'
+import AdminLayout from '../../../layouts/AdminLayout.astro'
+import {todayInNewYork} from '../../../lib/dates'
+import {SHOW_FILTERS, type ShowFilter, listShows} from '../../../lib/shows'
+
+const labels: Record<ShowFilter, string> = {
+  active: 'Open and upcoming',
+  open: 'Open now',
+  upcoming: 'Upcoming',
+  past: 'Past',
+  all: 'All',
+}
+const requested = Astro.url.searchParams.get('when')
+const filter: ShowFilter = SHOW_FILTERS.includes(requested as ShowFilter) ? (requested as ShowFilter) : 'active'
+const rows = await listShows(getDb(DATABASE_URL), filter, todayInNewYork())
+---
+
+<AdminLayout title="Shows">
+  <p class="mb-3"><a class="text-blue underline" href="/admin/shows/new">New show</a></p>
+  <nav aria-label="Filter shows" class="mb-3">
+    <ul class="flex flex-wrap gap-3">
+      {
+        SHOW_FILTERS.map(f => (
+          <li>
+            <a
+              class={f === filter ? 'font-bold' : 'text-blue underline'}
+              href={`/admin/shows?when=${f}`}
+              aria-current={f === filter ? 'page' : undefined}
+            >
+              {labels[f]}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  {
+    rows.length === 0 ? (
+      <p>No shows.</p>
+    ) : (
+      <table class="w-full text-left">
+        <thead>
+          <tr><th scope="col">Name</th><th scope="col">Venue</th><th scope="col">Starts</th><th scope="col">Ends</th></tr>
+        </thead>
+        <tbody>
+          {rows.map(row => (
+            <tr>
+              <td><a class="text-blue underline" href={`/admin/shows/${row.id}`}>{row.name}</a></td>
+              <td>{row.venueName} — {row.venueAddress}</td>
+              <td>{row.startDate}</td>
+              <td>{row.endDate}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )
+  }
+</AdminLayout>
