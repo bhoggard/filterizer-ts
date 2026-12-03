@@ -1,6 +1,7 @@
-import {and, asc, count, eq, ne, sql} from 'drizzle-orm'
+import {and, count, eq, ne, sql} from 'drizzle-orm'
 import type {Db} from '../db/client'
 import {type Neighborhood, neighborhoods, venues} from '../db/schema'
+import {byName} from './sort'
 import {type DeleteResult, MESSAGES, type NeighborhoodInput, type SaveResult, blockedDelete} from './validation'
 
 export async function listNeighborhoods(db: Db): Promise<(Neighborhood & {venueCount: number})[]> {
@@ -9,7 +10,7 @@ export async function listNeighborhoods(db: Db): Promise<(Neighborhood & {venueC
     .from(neighborhoods)
     .leftJoin(venues, eq(venues.neighborhoodId, neighborhoods.id))
     .groupBy(neighborhoods.id)
-    .orderBy(asc(neighborhoods.name))
+    .orderBy(...byName(neighborhoods.name))
 }
 
 export async function getNeighborhood(db: Db, id: string): Promise<Neighborhood | undefined> {

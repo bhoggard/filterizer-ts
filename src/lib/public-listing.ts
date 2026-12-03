@@ -1,4 +1,5 @@
 import {and, asc, eq, gte, lte} from 'drizzle-orm'
+import {byName} from './sort'
 import type {Db} from '../db/client'
 import {events, neighborhoods, venues} from '../db/schema'
 
@@ -25,7 +26,7 @@ export async function getOpenListing(db: Db, today: string): Promise<Neighborhoo
     .innerJoin(venues, eq(events.venueId, venues.id))
     .innerJoin(neighborhoods, eq(venues.neighborhoodId, neighborhoods.id))
     .where(and(lte(events.startDate, today), gte(events.endDate, today)))
-    .orderBy(asc(neighborhoods.name), asc(neighborhoods.id), asc(venues.name), asc(venues.id), asc(events.endDate), asc(events.name))
+    .orderBy(...byName(neighborhoods.name), asc(neighborhoods.id), ...byName(venues.name), asc(venues.id), asc(events.endDate), ...byName(events.name))
 
   const listing: NeighborhoodListing[] = []
   for (const row of rows) {

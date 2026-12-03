@@ -51,3 +51,17 @@ test('two venues with the same name stay separate', async () => {
   expect(byAddress['373 Broadway, 6th floor']).toEqual(['Six early', 'Six late'])
   expect(byAddress['373 Broadway, 2nd floor']).toEqual(['Two middle'])
 })
+
+test('names sort alphabetically regardless of capitalization', async () => {
+  const mixed = await createTestDb()
+  const [n] = await mixed.insert(neighborhoods).values({name: 'Chelsea'}).returning()
+  const vs = await mixed
+    .insert(venues)
+    .values(['Bitforms', 'apexart', 'Canada'].map(name => ({name, neighborhoodId: n.id, address: 'x', website: 'https://x.example'})))
+    .returning()
+  await mixed
+    .insert(events)
+    .values(vs.map(v => ({name: `${v.name} show`, venueId: v.id, startDate: '2026-12-01', endDate: '2026-12-05'})))
+  const [{venues: listed}] = await getOpenListing(mixed, '2026-12-02')
+  expect(listed.map(v => v.name)).toEqual(['apexart', 'Bitforms', 'Canada'])
+})

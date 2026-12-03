@@ -2,6 +2,7 @@ import {asc, count, eq} from 'drizzle-orm'
 import type {Db} from '../db/client'
 import {type Venue, events, neighborhoods, venues} from '../db/schema'
 import {getNeighborhood} from './neighborhoods'
+import {byName} from './sort'
 import {type DeleteResult, MESSAGES, type SaveResult, type VenueInput, blockedDelete} from './validation'
 
 export type VenueRow = Venue & {neighborhoodName: string; showCount: number}
@@ -22,7 +23,7 @@ export async function listVenues(db: Db): Promise<VenueRow[]> {
     .innerJoin(neighborhoods, eq(venues.neighborhoodId, neighborhoods.id))
     .leftJoin(events, eq(events.venueId, venues.id))
     .groupBy(venues.id, neighborhoods.id)
-    .orderBy(asc(neighborhoods.name), asc(venues.name), asc(venues.address))
+    .orderBy(...byName(neighborhoods.name), ...byName(venues.name), asc(venues.address))
 }
 
 export async function getVenue(db: Db, id: string): Promise<Venue | undefined> {

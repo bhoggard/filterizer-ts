@@ -81,3 +81,14 @@ test('venue options group by neighborhood and keep same-named venues apart by ad
     'Theodore — 373 Broadway, 6th floor',
   ])
 })
+
+test('venue and neighborhood lists sort regardless of capitalization', async () => {
+  const [n] = await db.insert(neighborhoods).values({name: 'Chelsea'}).returning()
+  await db.insert(neighborhoods).values({name: 'bushwick'})
+  await db.insert(venues).values(
+    ['Bitforms', 'apexart'].map(name => ({name, neighborhoodId: n.id, address: 'x', website: 'https://x.example'})),
+  )
+  expect((await listVenues(db)).map(v => v.name)).toEqual(['apexart', 'Bitforms'])
+  const {listNeighborhoods} = await import('../src/lib/neighborhoods')
+  expect((await listNeighborhoods(db)).map(n => n.name)).toEqual(['bushwick', 'Chelsea'])
+})
