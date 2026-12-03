@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-red: #BD2408;
+  --color-yellow: #FFA500;
+  --color-blue: #2361A1;
+}
+
+body {
+  max-width: 750px;
+}
