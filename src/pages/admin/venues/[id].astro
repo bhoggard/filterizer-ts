@@ -1,0 +1,78 @@
+---
+import {DATABASE_URL} from 'astro:env/server'
+import DeleteForm from '../../../components/admin/DeleteForm.astro'
+import ErrorSummary from '../../../components/admin/ErrorSummary.astro'
+import VenueForm from '../../../components/admin/VenueForm.astro'
+import {getDb} from '../../../db/client'
+import AdminLayout from '../../../layouts/AdminLayout.astro'
+import {purgePublicPage} from '../../../lib/cache'
+import {listNeighborhoods} from '../../../lib/neighborhoods'
+import {listShowsForVenue} from '../../../lib/shows'
+import {type FieldErrors, parseUuid, parseVenue} from '../../../lib/validation'
+import {deleteVenue, getVenue, saveVenue} from '../../../lib/venues'
+
+const db = getDb(DATABASE_URL)
+const id = parseUuid(Astro.params.id)
+const venue = id ? await getVenue(db, id) : undefined
+if (!id || !venue) return new Response('Not found', {status: 404})
+
+let values: Record<string, string> = {...venue}
+let errors: FieldErrors | string = {}
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData()
+  if (form.get('_action') === 'delete') {
+    const deleted = await deleteVenue(db, id)
+    if (deleted.ok) {
+      await purgePublicPage()
+      return Astro.redirect('/admin/venues', 303)
+    }
+    errors = deleted.message
+  } else {
+    const parsed = parseVenue(form)
+    if (parsed.ok) {
+      const saved = await saveVenue(db, parsed.value, id)
+      if (saved.ok) {
+        await purgePublicPage()
+        return Astro.redirect('/admin/venues', 303)
+      }
+      values = {...parsed.value}
+      errors = saved.errors
+    } else {
+      values = parsed.values
+      errors = parsed.errors
+    }
+  }
+  Astro.response.status = 422
+}
+const fieldErrors = typeof errors === 'string' ? {} : errors
+const [neighborhoods, shows] = await Promise.all([listNeighborhoods(db), listShowsForVenue(db, id)])
+---
+
+<AdminLayout title={`Edit ${venue.name}`}>
+  <ErrorSummary errors={errors} />
+  <VenueForm values={values} errors={fieldErrors} neighborhoods={neighborhoods} submitLabel="Save venue" />
+
+  <section class="mt-8" aria-labelledby="venue-shows">
+    <h2 id="venue-shows" class="text-lg font-bold mb-2">Shows at {venue.name}</h2>
+    <p class="mb-2"><a class="text-blue underline" href={`/admin/shows/new?venue=${id}`}>Add a show here</a></p>
+    {
+      shows.length === 0 ? (
+        <p>No shows yet.</p>
+      ) : (
+        <ul class="list-disc pl-5">
+          {shows.map(show => (
+            <li>
+              <a class="text-blue underline" href={`/admin/shows/${show.id}`}>
+                {show.name}
+              </a>{' '}
+              ({show.startDate} to {show.endDate})
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </section>
+
+  <DeleteForm label={`Delete ${venue.name}`} />
+</AdminLayout>

@@ -1,0 +1,29 @@
+---
+import {DATABASE_URL} from 'astro:env/server'
+import {getDb} from '../../../db/client'
+import AdminLayout from '../../../layouts/AdminLayout.astro'
+import {listVenues} from '../../../lib/venues'
+
+const rows = await listVenues(getDb(DATABASE_URL))
+---
+
+<AdminLayout title="Venues">
+  <p class="mb-3"><a class="text-blue underline" href="/admin/venues/new">New venue</a></p>
+  <table class="w-full text-left">
+    <thead>
+      <tr><th scope="col">Name</th><th scope="col">Neighborhood</th><th scope="col">Address</th><th scope="col">Shows</th></tr>
+    </thead>
+    <tbody>
+      {
+        rows.map(row => (
+          <tr>
+            <td><a class="text-blue underline" href={`/admin/venues/${row.id}`}>{row.name}</a></td>
+            <td>{row.neighborhoodName}</td>
+            <td>{row.address}</td>
+            <td>{row.showCount}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</AdminLayout>

@@ -1,0 +1,25 @@
+---
+interface Props {
+  errors: Partial<Record<string, string>> | string | undefined
+}
+
+const {errors} = Astro.props
+// Field errors link to their input; a plain message (e.g. a refused delete) has no field.
+const items: {field?: string; message: string}[] =
+  typeof errors === 'string'
+    ? [{message: errors}]
+    : Object.entries(errors ?? {}).flatMap(([field, message]) => (message ? [{field, message}] : []))
+---
+
+{
+  items.length > 0 && (
+    <div role="alert" tabindex="-1" autofocus class="mb-4 border-2 border-red p-3">
+      <p class="font-bold text-red">{items.length === 1 ? 'There is a problem' : 'There are problems'}</p>
+      <ul class="list-disc pl-5">
+        {items.map(item => (
+          <li>{item.field ? <a href={`#${item.field}`}>{item.message}</a> : item.message}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}

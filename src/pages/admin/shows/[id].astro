@@ -1,0 +1,50 @@
+---
+import {DATABASE_URL} from 'astro:env/server'
+import DeleteForm from '../../../components/admin/DeleteForm.astro'
+import ErrorSummary from '../../../components/admin/ErrorSummary.astro'
+import ShowForm from '../../../components/admin/ShowForm.astro'
+import {getDb} from '../../../db/client'
+import AdminLayout from '../../../layouts/AdminLayout.astro'
+import {purgePublicPage} from '../../../lib/cache'
+import {deleteShow, getShow, saveShow} from '../../../lib/shows'
+import {type FieldErrors, parseShow, parseUuid} from '../../../lib/validation'
+import {listVenueOptions} from '../../../lib/venues'
+
+const db = getDb(DATABASE_URL)
+const id = parseUuid(Astro.params.id)
+const show = id ? await getShow(db, id) : undefined
+if (!id || !show) return new Response('Not found', {status: 404})
+
+let values: Record<string, string> = {...show, website: show.website ?? ''}
+let errors: FieldErrors = {}
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData()
+  if (form.get('_action') === 'delete') {
+    await deleteShow(db, id)
+    await purgePublicPage()
+    return Astro.redirect('/admin/shows', 303)
+  }
+  const parsed = parseShow(form)
+  if (parsed.ok) {
+    const saved = await saveShow(db, parsed.value, id)
+    if (saved.ok) {
+      await purgePublicPage()
+      return Astro.redirect('/admin/shows', 303)
+    }
+    values = {...parsed.value, website: parsed.value.website ?? ''}
+    errors = saved.errors
+  } else {
+    values = parsed.values
+    errors = parsed.errors
+  }
+  Astro.response.status = 422
+}
+const venueOptions = await listVenueOptions(db)
+---
+
+<AdminLayout title={`Edit ${show.name}`}>
+  <ErrorSummary errors={errors} />
+  <ShowForm values={values} errors={errors} venueOptions={venueOptions} submitLabel="Save show" />
+  <DeleteForm label={`Delete ${show.name}`} />
+</AdminLayout>

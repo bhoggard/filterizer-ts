@@ -1,0 +1,12 @@
+---
+interface Props {
+  label: string
+}
+
+const {label} = Astro.props
+---
+
+<form method="post" class="mt-8 border-t pt-4" onsubmit={`return confirm(${JSON.stringify(`${label}? This can't be undone.`)})`}>
+  <input type="hidden" name="_action" value="delete" />
+  <button type="submit" class="text-red underline">{label}</button>
+</form>

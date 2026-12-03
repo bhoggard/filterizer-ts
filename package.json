@@ -1,0 +1,47 @@
+{
+  "name": "filterizer",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/migrate.ts",
+    "hash-password": "tsx scripts/hash-password.ts",
+    "import:sanity": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/import-from-sanity.ts"
+  },
+  "author": "Barry Hoggard",
+  "license": "MIT",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.25.1",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.25.1",
+  "type": "module",
+  "dependencies": {
+    "@astrojs/netlify": "^8.2.14",
+    "@neon/config": "^1.14.13",
+    "@neon/env": "^2.1.16",
+    "@neondatabase/serverless": "^1.2.2",
+    "@netlify/cache": "^4.2.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "drizzle-orm": "^0.45.4",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@electric-sql/pglite": "^0.6.1",
+    "@types/node": "^24.19.4",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "private": true
+}

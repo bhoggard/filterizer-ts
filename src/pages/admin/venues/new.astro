@@ -1,0 +1,38 @@
+---
+import {DATABASE_URL} from 'astro:env/server'
+import ErrorSummary from '../../../components/admin/ErrorSummary.astro'
+import VenueForm from '../../../components/admin/VenueForm.astro'
+import {getDb} from '../../../db/client'
+import AdminLayout from '../../../layouts/AdminLayout.astro'
+import {purgePublicPage} from '../../../lib/cache'
+import {listNeighborhoods} from '../../../lib/neighborhoods'
+import {type FieldErrors, parseVenue} from '../../../lib/validation'
+import {saveVenue} from '../../../lib/venues'
+
+const db = getDb(DATABASE_URL)
+let values: Record<string, string> = {}
+let errors: FieldErrors = {}
+
+if (Astro.request.method === 'POST') {
+  const parsed = parseVenue(await Astro.request.formData())
+  if (parsed.ok) {
+    const saved = await saveVenue(db, parsed.value)
+    if (saved.ok) {
+      await purgePublicPage()
+      return Astro.redirect(`/admin/venues/${saved.value.id}`, 303)
+    }
+    values = {...parsed.value}
+    errors = saved.errors
+  } else {
+    values = parsed.values
+    errors = parsed.errors
+  }
+  Astro.response.status = 422
+}
+const neighborhoods = await listNeighborhoods(db)
+---
+
+<AdminLayout title="New venue">
+  <ErrorSummary errors={errors} />
+  <VenueForm values={values} errors={errors} neighborhoods={neighborhoods} submitLabel="Create venue" />
+</AdminLayout>

@@ -1,0 +1,55 @@
+---
+import '../styles/global.css'
+
+interface Props {
+  title: string
+}
+
+const {title} = Astro.props
+const links = [
+  {href: '/admin/shows', label: 'Shows'},
+  {href: '/admin/venues', label: 'Venues'},
+  {href: '/admin/neighborhoods', label: 'Neighborhoods'},
+]
+const current = Astro.url.pathname
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} · Filterizer admin</title>
+  </head>
+  <body class="p-5">
+    <header class="mb-4 flex flex-wrap items-center gap-4">
+      <a href="/" class="text-red font-bold tracking-wide">FILTERIZER</a>
+      <nav aria-label="Admin">
+        <ul class="flex gap-4">
+          {
+            links.map(link => (
+              <li>
+                <a
+                  class="text-blue underline"
+                  href={link.href}
+                  aria-current={current.startsWith(link.href) ? 'page' : undefined}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <form method="post" action="/admin/logout" class="ml-auto">
+        <button type="submit" class="text-blue underline">Log out</button>
+      </form>
+    </header>
+    <main>
+      <h1 class="text-xl font-bold mb-4">{title}</h1>
+      <slot />
+    </main>
+  </body>
+</html>

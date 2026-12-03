@@ -1,0 +1,42 @@
+---
+import {DATABASE_URL} from 'astro:env/server'
+import {getDb} from '../db/client'
+import PublicLayout from '../layouts/PublicLayout.astro'
+import {publicPageHeaders} from '../lib/cache'
+import {formatClosingDate, todayInNewYork} from '../lib/dates'
+import {getOpenListing} from '../lib/public-listing'
+
+const listing = await getOpenListing(getDb(DATABASE_URL), todayInNewYork())
+
+for (const [name, value] of Object.entries(publicPageHeaders())) {
+  Astro.response.headers.set(name, value)
+}
+---
+
+<PublicLayout title="Filterizer">
+  {
+    listing.map(neighborhood => (
+      <section class="pb-2">
+        <h3 class="text-red font-semibold text-lg">{neighborhood.name}</h3>
+        {neighborhood.venues.map(venue => (
+          <div class="py-2">
+            <h4 class="font-bold">{venue.name}</h4>
+            <p class="italic">{venue.address}</p>
+            <ul class="list-disc pl-5">
+              {venue.shows.map(show => (
+                <li class="pl-1 pb-1">
+                  <span class="title pl-0">
+                    <a class="text-blue font-semibold" href={show.href}>
+                      {show.name}
+                    </a>
+                  </span>{' '}
+                  closes {formatClosingDate(show.endDate)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+    ))
+  }
+</PublicLayout>
