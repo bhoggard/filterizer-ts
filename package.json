@@ -8,9 +8,9 @@
     "check": "astro check",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
+    "db:migrate": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/migrate.ts",
     "hash-password": "tsx scripts/hash-password.ts",
-    "import:sanity": "tsx --env-file-if-exists=.env scripts/import-from-sanity.ts"
+    "import:sanity": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/import-from-sanity.ts"
   },
   "author": "Barry Hoggard",
   "license": "MIT",
@@ -25,6 +25,8 @@
   "type": "module",
   "dependencies": {
     "@astrojs/netlify": "^8.2.14",
+    "@neon/config": "^1.14.13",
+    "@neon/env": "^2.1.16",
     "@neondatabase/serverless": "^1.2.2",
     "@netlify/cache": "^4.2.2",
     "@tailwindcss/vite": "^4.3.5",

@@ -14,14 +14,16 @@ Tool versions come from [mise](https://mise.jdx.dev) (`mise.toml`: Node LTS and 
 ```bash
 mise install
 pnpm install
-cp .env.example .env
+neon login     # once per machine (Neon CLI: `pnpm add -g neon`)
+neon deploy    # applies neon.ts and writes DATABASE_URL + DATABASE_URL_UNPOOLED into .env.local
 ```
 
-Fill in `.env`:
+The repo is linked to its Neon project by the git-ignored `.neon` file (`neon init` created it). `.env.local` points at the branch named there, currently `production`. To work against a throwaway copy instead, run `neon checkout <name>`, which creates a branch that expires after 7 days (per `neon.ts`), then run `neon deploy` again.
 
-- `DATABASE_URL`: the connection string of a Neon **dev branch**, not production. In the Neon console, go to *Branches* and create a branch called `dev`.
+Then add the two admin settings to `.env.local`:
+
 - `ADMIN_PASSWORD_HASH`: run `pnpm hash-password`, type a password, and paste the output.
-- `SESSION_SECRET`: any long random string, for example from `openssl rand -base64 48`.
+- `SESSION_SECRET`: at least 32 random characters, for example from `openssl rand -base64 48`.
 
 Then set up the dev database and start the app:
 
@@ -46,16 +48,17 @@ pnpm dev
 
 ## First production setup
 
-1. **Neon:** create a project (the free plan is enough). Copy the connection string of its main branch.
+1. **Neon:** the project already exists and is linked (`.neon`, `neon.ts`). `neon env pull` prints its connection strings.
 2. **Netlify:** create a new site from this repo. Under *Site configuration → Environment variables*, add:
-   - `DATABASE_URL`, the production connection string. Mark it secret.
+   - `DATABASE_URL`, the production **pooled** connection string. Mark it secret.
+   - `DATABASE_URL_UNPOOLED`, the **direct** connection string, used by migrations. Mark it secret.
    - `ADMIN_PASSWORD_HASH`, from `pnpm hash-password`.
    - `SESSION_SECRET`, a new random string. Mark it secret.
 3. **Deploy.** Production deploys run `pnpm db:migrate` before building (see `netlify.toml`), so the tables get created.
 4. **Copy the content over once:**
 
    ```bash
-   DATABASE_URL='<production connection string>' pnpm import:sanity
+   pnpm import:sanity   # uses DATABASE_URL from .env.local
    ```
 
    It refuses to run if the database already has rows.
