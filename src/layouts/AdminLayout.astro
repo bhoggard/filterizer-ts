@@ -3,9 +3,11 @@ import '../styles/global.css'
 
 interface Props {
   title: string
+  /** Optional primary action shown as a button beside the page heading. */
+  action?: {href: string; label: string}
 }
 
-const {title} = Astro.props
+const {title, action} = Astro.props
 const links = [
   {href: '/admin/shows', label: 'Shows'},
   {href: '/admin/venues', label: 'Venues'},
@@ -24,31 +26,54 @@ const current = Astro.url.pathname
     <title>{title} · Filterizer admin</title>
   </head>
   <body class="admin p-5">
-    <header class="mb-4 flex flex-wrap items-center gap-4">
-      <a href="/" class="text-red font-bold tracking-wide">FILTERIZER</a>
-      <nav aria-label="Admin">
-        <ul class="flex gap-4">
+    <header class="mb-6">
+      <div class="mb-1 flex items-center gap-4">
+        <a href="/" class="text-red font-bold tracking-wide">FILTERIZER</a>
+        <form method="post" action="/admin/logout" class="ml-auto">
+          <button type="submit" class="cursor-pointer py-2.5 text-sm text-gray-600 hover:text-blue">Log out</button>
+        </form>
+      </div>
+      <nav aria-label="Admin" class="border-b border-gray-200">
+        <ul class="flex flex-wrap gap-6">
           {
-            links.map(link => (
-              <li>
-                <a
-                  class="text-blue underline"
-                  href={link.href}
-                  aria-current={current.startsWith(link.href) ? 'page' : undefined}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))
+            links.map(link => {
+              const isCurrent = current.startsWith(link.href)
+              return (
+                <li>
+                  <a
+                    class:list={[
+                      '-mb-px block border-b-2 px-0.5 py-2.5',
+                      isCurrent ? 'border-blue font-semibold text-black' : 'border-transparent text-gray-600 hover:text-blue',
+                    ]}
+                    href={link.href}
+                    aria-current={isCurrent ? 'page' : undefined}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              )
+            })
           }
         </ul>
       </nav>
-      <form method="post" action="/admin/logout" class="ml-auto">
-        <button type="submit" class="text-blue underline">Log out</button>
-      </form>
     </header>
     <main>
-      <h1 class="text-xl font-bold mb-4">{title}</h1>
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+        <h1 class="text-xl font-bold">{title}</h1>
+        {
+          action && (
+            <a
+              href={action.href}
+              class="bg-blue inline-flex items-center gap-1.5 rounded-md px-4 py-2.5 text-[15px] font-semibold text-white hover:opacity-90"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M8 3v10M3 8h10" />
+              </svg>
+              {action.label}
+            </a>
+          )
+        }
+      </div>
       <slot />
     </main>
   </body>
