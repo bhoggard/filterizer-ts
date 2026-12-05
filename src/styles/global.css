@@ -3,6 +3,12 @@
 @theme {
   --color-*: initial;
   --color-white: #fff;
+  --color-black: #000;
+  --color-gray-100: #F3F4F6;
+  --color-gray-200: #E5E7EB;
+  --color-gray-300: #D1D5DB;
+  --color-gray-600: #4B5563;
+  --color-gray-700: #374151;
   --color-red: #BD2408;
   --color-yellow: #FFA500;
   --color-blue: #2361A1;
@@ -20,5 +26,5 @@ body {
 }
 
 .admin table tbody tr:nth-child(odd) {
-  background: #f3f4f6;
+  background: var(--color-gray-100);
 }

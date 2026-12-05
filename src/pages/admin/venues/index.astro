@@ -7,8 +7,7 @@ import {listVenues} from '../../../lib/venues'
 const rows = await listVenues(getDb(DATABASE_URL))
 ---
 
-<AdminLayout title="Venues">
-  <p class="mb-3"><a class="text-blue underline" href="/admin/venues/new">New venue</a></p>
+<AdminLayout title="Venues" action={{href: '/admin/venues/new', label: 'New venue'}}>
   <table class="w-full text-left">
     <thead>
       <tr><th scope="col">Name</th><th scope="col">Neighborhood</th><th scope="col">Address</th><th scope="col">Shows</th></tr>

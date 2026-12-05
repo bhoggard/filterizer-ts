@@ -17,15 +17,17 @@ const filter: ShowFilter = SHOW_FILTERS.includes(requested as ShowFilter) ? (req
 const rows = await listShows(getDb(DATABASE_URL), filter, todayInNewYork())
 ---
 
-<AdminLayout title="Shows">
-  <p class="mb-3"><a class="text-blue underline" href="/admin/shows/new">New show</a></p>
-  <nav aria-label="Filter shows" class="mb-3">
-    <ul class="flex flex-wrap gap-3">
+<AdminLayout title="Shows" action={{href: '/admin/shows/new', label: 'New show'}}>
+  <nav aria-label="Filter shows" class="mb-4">
+    <ul class="flex flex-wrap gap-2">
       {
         SHOW_FILTERS.map(f => (
           <li>
             <a
-              class={f === filter ? 'font-bold' : 'text-blue underline'}
+              class:list={[
+                'block rounded-full border px-4 py-2 text-[15px]',
+                f === filter ? 'border-blue bg-blue font-semibold text-white' : 'border-gray-300 text-gray-700 hover:border-blue hover:text-blue',
+              ]}
               href={`/admin/shows?when=${f}`}
               aria-current={f === filter ? 'page' : undefined}
             >
