@@ -2,27 +2,75 @@
 import {DATABASE_URL} from 'astro:env/server'
 import {getDb} from '../../../db/client'
 import AdminLayout from '../../../layouts/AdminLayout.astro'
-import {listVenues} from '../../../lib/venues'
+import {highlightMatches, listVenues, parseVenueSearch} from '../../../lib/venues'
 
-const rows = await listVenues(getDb(DATABASE_URL))
+const search = parseVenueSearch(Astro.url.searchParams.get('q'))
+const rows = await listVenues(getDb(DATABASE_URL), search)
+const summary =
+  rows.length === 0
+    ? `No venues match “${search}”`
+    : `${rows.length} ${rows.length === 1 ? 'venue matches' : 'venues match'} “${search}”`
 ---
 
 <AdminLayout title="Venues" action={{href: '/admin/venues/new', label: 'New venue'}}>
-  <table class="w-full text-left">
-    <thead>
-      <tr><th scope="col">Name</th><th scope="col">Neighborhood</th><th scope="col">Address</th><th scope="col">Shows</th></tr>
-    </thead>
-    <tbody>
-      {
-        rows.map(row => (
-          <tr>
-            <td><a class="text-blue underline" href={`/admin/venues/${row.id}`}>{row.name}</a></td>
-            <td>{row.neighborhoodName}</td>
-            <td>{row.address}</td>
-            <td>{row.showCount}</td>
-          </tr>
-        ))
-      }
-    </tbody>
-  </table>
+  <form role="search" method="get" action="/admin/venues" class="mb-3 flex flex-wrap gap-2">
+    <label for="q" class="sr-only">Search venue names</label>
+    <div class="relative max-w-[420px] flex-[1_1_260px]">
+      <svg
+        class="pointer-events-none absolute top-3.5 left-3 text-gray-600"
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <circle cx="7" cy="7" r="4.5" />
+        <path d="M10.5 10.5L14 14" />
+      </svg>
+      <input
+        id="q"
+        name="q"
+        type="search"
+        value={search}
+        placeholder="Search venue names"
+        class="h-11 w-full rounded-md border border-gray-300 bg-white pr-3 pl-[38px] text-base text-black focus:outline-2 focus:outline-offset-1 focus:outline-blue"
+      />
+    </div>
+    <button type="submit" class="btn-secondary h-11">Search</button>
+  </form>
+  {
+    search && (
+      <p class="mb-3 text-[15px] text-gray-600" role="status">
+        {summary} · <a class="text-blue underline" href="/admin/venues">Clear search</a>
+      </p>
+    )
+  }
+  {
+    rows.length > 0 && (
+      <table class="w-full text-left">
+        <thead>
+          <tr><th scope="col">Name</th><th scope="col">Neighborhood</th><th scope="col">Address</th><th scope="col">Shows</th></tr>
+        </thead>
+        <tbody>
+          {rows.map(row => (
+            <tr>
+              <td>
+                <a class="text-blue underline" href={`/admin/venues/${row.id}`}>
+                  {highlightMatches(row.name, search).map(part =>
+                    part.match ? <mark class="rounded-sm bg-[#FFE7B3] px-px text-inherit">{part.text}</mark> : part.text,
+                  )}
+                </a>
+              </td>
+              <td>{row.neighborhoodName}</td>
+              <td>{row.address}</td>
+              <td>{row.showCount}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )
+  }
 </AdminLayout>

@@ -1,7 +1,15 @@
 import {beforeEach, expect, test} from 'vitest'
 import type {Db} from '../src/db/client'
 import {events, neighborhoods, venues} from '../src/db/schema'
-import {deleteVenue, getVenue, listVenueOptions, listVenues, saveVenue} from '../src/lib/venues'
+import {
+  deleteVenue,
+  getVenue,
+  highlightMatches,
+  listVenueOptions,
+  listVenues,
+  parseVenueSearch,
+  saveVenue,
+} from '../src/lib/venues'
 import {createTestDb} from './helpers/test-db'
 
 const unknown = '0b6f5c1e-8a2d-4c7b-9e3f-1a2b3c4d5e6f'
@@ -91,4 +99,47 @@ test('venue and neighborhood lists sort regardless of capitalization', async () 
   expect((await listVenues(db)).map(v => v.name)).toEqual(['apexart', 'Bitforms'])
   const {listNeighborhoods} = await import('../src/lib/neighborhoods')
   expect((await listNeighborhoods(db)).map(n => n.name)).toEqual(['bushwick', 'Chelsea'])
+})
+
+test('search keeps venues whose name contains the text, ignoring case, in the usual order', async () => {
+  const [t, c] = await db.insert(neighborhoods).values([{name: 'Tribeca'}, {name: 'Chelsea'}]).returning()
+  await db.insert(venues).values([
+    {name: 'Museum of Modern Art', neighborhoodId: t.id, address: 'x', website: 'https://a.example'},
+    {name: 'Rubin Museum', neighborhoodId: c.id, address: 'x', website: 'https://b.example'},
+    {name: 'Flux IV', neighborhoodId: c.id, address: 'x', website: 'https://c.example'},
+  ])
+  expect((await listVenues(db, 'MUSEUM')).map(r => r.name)).toEqual(['Rubin Museum', 'Museum of Modern Art'])
+  expect((await listVenues(db, 'modern')).map(r => r.name)).toEqual(['Museum of Modern Art'])
+  expect(await listVenues(db, 'nothing like this')).toEqual([])
+  expect(await listVenues(db, '')).toHaveLength(3)
+})
+
+test('search treats % and _ literally', async () => {
+  const [n] = await db.insert(neighborhoods).values({name: 'Chelsea'}).returning()
+  await db.insert(venues).values([
+    {name: '100% Gallery', neighborhoodId: n.id, address: 'x', website: 'https://a.example'},
+    {name: 'Other_Space', neighborhoodId: n.id, address: 'x', website: 'https://b.example'},
+    {name: 'Plain', neighborhoodId: n.id, address: 'x', website: 'https://c.example'},
+  ])
+  expect((await listVenues(db, '%')).map(r => r.name)).toEqual(['100% Gallery'])
+  expect((await listVenues(db, '_')).map(r => r.name)).toEqual(['Other_Space'])
+})
+
+test('parseVenueSearch trims, caps length and handles a missing value', () => {
+  expect(parseVenueSearch(null)).toBe('')
+  expect(parseVenueSearch('  moma  ')).toBe('moma')
+  expect(parseVenueSearch('x'.repeat(150))).toHaveLength(100)
+})
+
+test('highlightMatches marks every case-insensitive occurrence', () => {
+  expect(highlightMatches('Museum of Modern Art', 'mo')).toEqual([
+    {text: 'Museum of ', match: false},
+    {text: 'Mo', match: true},
+    {text: 'dern Art', match: false},
+  ])
+  expect(highlightMatches('abcabc', 'ABC')).toEqual([
+    {text: 'abc', match: true},
+    {text: 'abc', match: true},
+  ])
+  expect(highlightMatches('Flux IV', '')).toEqual([{text: 'Flux IV', match: false}])
 })
