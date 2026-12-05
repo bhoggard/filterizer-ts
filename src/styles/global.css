@@ -11,3 +11,14 @@
 body {
   max-width: 750px;
 }
+
+/* Admin tables: roomier cells with alternating row shading */
+.admin table th,
+.admin table td {
+  padding: 0.625rem 1rem;
+  vertical-align: top;
+}
+
+.admin table tbody tr:nth-child(odd) {
+  background: #f3f4f6;
+}
