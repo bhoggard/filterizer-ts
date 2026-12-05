@@ -45,18 +45,20 @@ if (Astro.request.method === 'POST') {
     <main>
       <h1 class="text-red font-bold text-2xl tracking-wide mb-4">FILTERIZER admin</h1>
       <ErrorSummary errors={error} />
-      <form method="post">
-        <label for="password" class="block font-semibold">Password</label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autocomplete="current-password"
-          required
-          aria-invalid={error ? 'true' : undefined}
-          class="border p-1 mb-3"
-        />
-        <div><button type="submit" class="bg-blue text-white px-3 py-1">Log in</button></div>
+      <form method="post" class="flex max-w-xs flex-col gap-4">
+        <div>
+          <label for="password" class="mb-1.5 block text-sm font-semibold text-gray-700">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            aria-invalid={error ? 'true' : undefined}
+            class="h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-base text-black focus:outline-2 focus:outline-offset-1 focus:outline-blue"
+          />
+        </div>
+        <div><button type="submit" class="btn-primary">Log in</button></div>
       </form>
     </main>
   </body>

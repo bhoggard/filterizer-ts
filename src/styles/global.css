@@ -10,6 +10,7 @@
   --color-gray-600: #4B5563;
   --color-gray-700: #374151;
   --color-red: #BD2408;
+  --color-red-50: #FDF2F0;
   --color-yellow: #FFA500;
   --color-blue: #2361A1;
 }
@@ -27,4 +28,19 @@ body {
 
 .admin table tbody tr:nth-child(odd) {
   background: var(--color-gray-100);
+}
+
+/* Shared admin buttons */
+@utility btn-primary {
+  @apply bg-blue border-blue inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-4 py-2.5 text-[15px] font-semibold text-white hover:opacity-90;
+}
+
+@utility btn-secondary {
+  @apply inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-gray-300 bg-white px-3.5 py-2 text-[15px] text-gray-700 hover:border-blue hover:text-blue;
+}
+
+/* Fields that failed validation */
+input[aria-invalid='true'],
+select[aria-invalid='true'] {
+  border-color: var(--color-red);
 }
