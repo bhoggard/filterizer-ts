@@ -9,23 +9,39 @@ const {name, label, error} = Astro.props
 const errorId = `${name}-error`
 ---
 
-<div class="mb-3">
-  <label for={name} class="block font-semibold">{label}</label>
+<div>
+  <label for={name} class="mb-1.5 block text-sm font-semibold text-gray-700">{label}</label>
   {
     error && (
-      <p id={errorId} class="text-red">
+      <p id={errorId} class="mb-1.5 text-sm text-red">
         {error}
       </p>
     )
   }
-  <select
-    id={name}
-    name={name}
-    required
-    aria-invalid={error ? 'true' : undefined}
-    aria-describedby={error ? errorId : undefined}
-    class="border p-1 w-full"
-  >
-    <slot />
-  </select>
+  <div class="relative">
+    <select
+      id={name}
+      name={name}
+      required
+      aria-invalid={error ? 'true' : undefined}
+      aria-describedby={error ? errorId : undefined}
+      class="h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-base text-black focus:outline-2 focus:outline-offset-1 focus:outline-blue appearance-none pr-10"
+    >
+      <slot />
+    </select>
+    <svg
+      class="pointer-events-none absolute top-3.5 right-3 text-gray-600"
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 6l4 4 4-4" />
+    </svg>
+  </div>
 </div>

@@ -14,7 +14,7 @@ interface Props {
 const {values, errors, neighborhoods, submitLabel} = Astro.props
 ---
 
-<form method="post" novalidate>
+<form method="post" novalidate class="flex max-w-[560px] flex-col gap-5">
   <Field name="name" label="Name" value={values.name} error={errors.name} required />
   <SelectField name="neighborhoodId" label="Neighborhood" error={errors.neighborhoodId}>
     <option value="">Choose a neighborhood</option>
@@ -28,5 +28,8 @@ const {values, errors, neighborhoods, submitLabel} = Astro.props
   </SelectField>
   <Field name="address" label="Address" value={values.address} error={errors.address} required />
   <Field name="website" label="Website" type="url" value={values.website} error={errors.website} required />
-  <button type="submit" class="bg-blue text-white px-3 py-1">{submitLabel}</button>
+  <div class="mt-2 flex items-center gap-4">
+    <button type="submit" class="btn-primary">{submitLabel}</button>
+    <a href="/admin/venues" class="text-[15px] text-gray-600 underline hover:text-blue">Cancel</a>
+  </div>
 </form>

@@ -14,7 +14,7 @@ interface Props {
 const {values, errors, venueOptions, submitLabel} = Astro.props
 ---
 
-<form method="post" novalidate>
+<form method="post" novalidate class="flex max-w-[560px] flex-col gap-5">
   <Field name="name" label="Name" value={values.name} error={errors.name} required />
   <SelectField name="venueId" label="Venue" error={errors.venueId}>
     <option value="">Choose a venue</option>
@@ -30,8 +30,13 @@ const {values, errors, venueOptions, submitLabel} = Astro.props
       ))
     }
   </SelectField>
-  <Field name="startDate" label="Start date" type="date" value={values.startDate} error={errors.startDate} required />
-  <Field name="endDate" label="End date" type="date" value={values.endDate} error={errors.endDate} required />
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <Field name="startDate" label="Start date" type="date" value={values.startDate} error={errors.startDate} required />
+    <Field name="endDate" label="End date" type="date" value={values.endDate} error={errors.endDate} required />
+  </div>
   <Field name="website" label="Website" type="url" value={values.website} error={errors.website} />
-  <button type="submit" class="bg-blue text-white px-3 py-1">{submitLabel}</button>
+  <div class="mt-2 flex items-center gap-4">
+    <button type="submit" class="btn-primary">{submitLabel}</button>
+    <a href="/admin/shows" class="text-[15px] text-gray-600 underline hover:text-blue">Cancel</a>
+  </div>
 </form>

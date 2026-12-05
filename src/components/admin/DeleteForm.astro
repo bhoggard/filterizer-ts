@@ -6,7 +6,17 @@ interface Props {
 const {label} = Astro.props
 ---
 
-<form method="post" class="mt-8 border-t pt-4" onsubmit={`return confirm(${JSON.stringify(`${label}? This can't be undone.`)})`}>
+<form
+  method="post"
+  class="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-gray-200 pt-5"
+  onsubmit={`return confirm(${JSON.stringify(`${label}? This can't be undone.`)})`}
+>
   <input type="hidden" name="_action" value="delete" />
-  <button type="submit" class="text-red underline">{label}</button>
+  <p class="text-sm text-gray-600">Deleting can't be undone.</p>
+  <button
+    type="submit"
+    class="border-red text-red hover:bg-red-50 cursor-pointer rounded-md border bg-white px-3.5 py-2 text-[15px] font-semibold"
+  >
+    {label}
+  </button>
 </form>

@@ -53,20 +53,29 @@ const [neighborhoods, shows] = await Promise.all([listNeighborhoods(db), listSho
   <ErrorSummary errors={errors} />
   <VenueForm values={values} errors={fieldErrors} neighborhoods={neighborhoods} submitLabel="Save venue" />
 
-  <section class="mt-8" aria-labelledby="venue-shows">
-    <h2 id="venue-shows" class="text-lg font-bold mb-2">Shows at {venue.name}</h2>
-    <p class="mb-2"><a class="text-blue underline" href={`/admin/shows/new?venue=${id}`}>Add a show here</a></p>
+  <section class="mt-10 border-t border-gray-200 pt-6" aria-labelledby="venue-shows">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <h2 id="venue-shows" class="text-lg font-bold">Shows at {venue.name}</h2>
+      <a class="btn-secondary" href={`/admin/shows/new?venue=${id}`}>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M8 3v10M3 8h10" />
+        </svg>
+        Add a show here
+      </a>
+    </div>
     {
       shows.length === 0 ? (
-        <p>No shows yet.</p>
+        <p class="text-gray-600">No shows yet.</p>
       ) : (
-        <ul class="list-disc pl-5">
+        <ul>
           {shows.map(show => (
-            <li>
+            <li class="flex justify-between gap-4 px-4 py-2.5 odd:bg-gray-100">
               <a class="text-blue underline" href={`/admin/shows/${show.id}`}>
                 {show.name}
-              </a>{' '}
-              ({show.startDate} to {show.endDate})
+              </a>
+              <span class="text-[15px] whitespace-nowrap text-gray-600">
+                {show.startDate} – {show.endDate}
+              </span>
             </li>
           ))}
         </ul>
